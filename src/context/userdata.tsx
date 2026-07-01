@@ -10,17 +10,20 @@ import { ErrorContext } from './error';
 type UserDataContextValue = {
   poops: Poop[];
   foods: Food[];
+  onRefresh: () => void;
 };
 
 export const UserDataContext = createContext<UserDataContextValue>({
   foods: [],
   poops: [],
+  onRefresh: () => {},
 });
 
 export const UserDataProvider = ({ children }: PropsWithChildren) => {
 	const { setError } = useContext(ErrorContext);
   const [foods, setFoods] = useState<Food[]>([]);
   const [poops, setPoops] = useState<Poop[]>([]);
+  const [refresh, setRefresh] = useState(false)
 	const { getToken } = useAuth();
 	useEffect(() => {
 		getToken()
@@ -36,9 +39,10 @@ export const UserDataProvider = ({ children }: PropsWithChildren) => {
 				}
 				setError(e);
 			});
-		}, []);
+		}, [refresh]);
+  const onRefresh = () => setRefresh((val) => !val);
   return (
-    <UserDataContext.Provider value={{ foods, poops }}>
+    <UserDataContext.Provider value={{ foods, poops, onRefresh }}>
       {children}
     </UserDataContext.Provider>
   );

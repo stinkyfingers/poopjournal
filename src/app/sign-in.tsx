@@ -1,19 +1,16 @@
 import { useAuth, useOAuth, useSignIn } from '@clerk/clerk-expo';
 import * as WebBrowser from 'expo-web-browser';
-import { Redirect } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Button, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 WebBrowser.maybeCompleteAuthSession();
 
 export default function SignIn() {
-  const { isSignedIn } = useAuth();
+  const { signOut } = useAuth();
   const { signIn, setActive, isLoaded } = useSignIn();
   const { startOAuthFlow } = useOAuth({ strategy: 'oauth_google' });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-
-  if (isSignedIn) return <Redirect href="/" />;
 
   const onGoogleSignIn = async () => {
     try {
@@ -22,6 +19,7 @@ export default function SignIn() {
         await setOAuthActive({ session: createdSessionId });
       }
     } catch (e: any) {
+      signOut();
       Alert.alert('Google sign in failed', e.message ?? 'Unknown error');
     }
   };

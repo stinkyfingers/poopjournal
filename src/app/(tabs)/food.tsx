@@ -1,48 +1,56 @@
+import FoodEdit from '@/app/components/food-edit';
 import { UserDataContext } from '@/context/userdata';
 import type { Food as FoodType } from '@/types';
-import { useContext } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { useContext, useState } from 'react';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
-function FoodItem({ item }: { item: FoodType }) {
+function FoodItem({ item, onPress }: { item: FoodType; onPress: (f: FoodType) => void }) {
   return (
-    <View style={styles.item}>
-      <View style={styles.itemHeader}>
-        <Text style={styles.name}>{item.name}</Text>
-        <Text style={styles.timestamp}>
-          {new Date(item.timestamp).toLocaleDateString()}
-        </Text>
-      </View>
-      {item.description && (
-        <Text style={styles.description}>{item.description}</Text>
-      )}
-      {item.tags && item.tags.length > 0 && (
-        <View style={styles.tags}>
-          {item.tags.map((tag) => (
-            <View key={tag} style={styles.tag}>
-              <Text style={styles.tagText}>{tag}</Text>
-            </View>
-          ))}
+    <Pressable onPress={() => onPress(item)} key={item.id}>
+      <View style={styles.item}>
+        <View style={styles.itemHeader}>
+          <Text style={styles.name}>{item.name}</Text>
+          <Text style={styles.timestamp}>
+            {new Date(item.timestamp).toLocaleDateString()}
+          </Text>
         </View>
-      )}
-    </View>
+        {item.description && (
+          <Text style={styles.description}>{item.description}</Text>
+        )}
+        {item.tags && item.tags.length > 0 && (
+          <View style={styles.tags}>
+            {item.tags.map((tag) => (
+              <View key={tag} style={styles.tag}>
+                <Text style={styles.tagText}>{tag}</Text>
+              </View>
+            ))}
+          </View>
+        )}
+      </View>
+    </Pressable>
   );
 }
 
 export default function Food() {
   const { foods } = useContext(UserDataContext);
+  const [food, setFood] = useState<FoodType | undefined>(undefined);
 
   return (
-    <FlatList
-      data={foods}
-      keyExtractor={(item) => item.id}
-      renderItem={({ item }) => <FoodItem item={item} />}
-      contentContainerStyle={foods.length === 0 ? styles.empty : styles.list}
-      ListEmptyComponent={<Text style={styles.emptyText}>No food logged yet.</Text>}
-    />
+    <View style={styles.container}>
+      <FoodEdit key={food?.id ?? 'new'} food={food} setFood={setFood} />
+      <FlatList
+        data={foods}
+        keyExtractor={(item, index) => item.id || String(index)}
+        renderItem={({ item }) => <FoodItem item={item} onPress={setFood} />}
+        contentContainerStyle={foods.length === 0 ? styles.empty : styles.list}
+        ListEmptyComponent={<Text style={styles.emptyText}>No food logged yet.</Text>}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  container: {},
   list: { padding: 16, gap: 12 },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   emptyText: { color: '#999' },

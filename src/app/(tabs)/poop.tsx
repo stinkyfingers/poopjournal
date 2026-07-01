@@ -1,42 +1,50 @@
+import PoopEdit from '@/app/components/poop-edit';
 import { UserDataContext } from '@/context/userdata';
-import { Poop as PoopType } from '@/types';
-import { useContext } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import type { Poop as PoopType } from '@/types';
+import { useContext, useState } from 'react';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
-function PoopItem({ item }: { item: PoopType }) {
+function PoopItem({ item, onPress }: { item: PoopType; onPress: (p: PoopType) => void }) {
   return (
-    <View style={styles.item}>
-      <View style={styles.itemHeader}>
-        <Text style={styles.name}>{item.bristol_scale}</Text>
-        <Text style={styles.name}>{item.urgency}</Text>
-        <Text style={styles.timestamp}>
-          {new Date(item.timestamp).toLocaleDateString()}
-        </Text>
-      </View>
-      {item.tags && item.tags.length > 0 && (
-        <View style={styles.tags}>
-          {item.tags.map((tag) => (
-            <View key={tag} style={styles.tag}>
-              <Text style={styles.tagText}>{tag}</Text>
-            </View>
-          ))}
+    <Pressable onPress={() => onPress(item)}>
+      <View style={styles.item}>
+        <View style={styles.itemHeader}>
+          <Text style={styles.name}>Bristol {item.bristol_scale}</Text>
+          <Text style={styles.name}>Urgency {item.urgency}</Text>
+          <Text style={styles.timestamp}>
+            {new Date(item.timestamp).toLocaleDateString()}
+          </Text>
         </View>
-      )}
-    </View>
+        {item.notes && <Text style={styles.notes}>{item.notes}</Text>}
+        {item.tags && item.tags.length > 0 && (
+          <View style={styles.tags}>
+            {item.tags.map((tag) => (
+              <View key={tag} style={styles.tag}>
+                <Text style={styles.tagText}>{tag}</Text>
+              </View>
+            ))}
+          </View>
+        )}
+      </View>
+    </Pressable>
   );
 }
 
 export default function Poop() {
   const { poops } = useContext(UserDataContext);
+  const [poop, setPoop] = useState<PoopType | undefined>(undefined);
 
   return (
-    <FlatList
-      data={poops}
-      keyExtractor={(item) => item.id}
-      renderItem={({ item }) => <PoopItem item={item} />}
-      contentContainerStyle={poops.length === 0 ? styles.empty : styles.list}
-      ListEmptyComponent={<Text style={styles.emptyText}>No poop logged yet.</Text>}
-    />
+    <>
+      <PoopEdit key={poop?.id ?? 'new'} poop={poop} setPoop={setPoop} />
+      <FlatList
+        data={poops}
+        keyExtractor={(item, index) => item.id || String(index)}
+        renderItem={({ item }) => <PoopItem item={item} onPress={setPoop} />}
+        contentContainerStyle={poops.length === 0 ? styles.empty : styles.list}
+        ListEmptyComponent={<Text style={styles.emptyText}>No poop logged yet.</Text>}
+      />
+    </>
   );
 }
 
@@ -57,7 +65,7 @@ const styles = StyleSheet.create({
   },
   name: { fontSize: 16, fontWeight: '600' },
   timestamp: { fontSize: 12, color: '#60646C' },
-  description: { fontSize: 14, color: '#60646C' },
+  notes: { fontSize: 14, color: '#60646C' },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   tag: {
     backgroundColor: '#E0E1E6',

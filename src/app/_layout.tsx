@@ -1,8 +1,9 @@
 import { ErrorProvider } from '@/context/error';
 import { UserDataProvider } from '@/context/userdata';
-import { ClerkProvider } from '@clerk/clerk-expo';
-import { DarkTheme, DefaultTheme, Slot, ThemeProvider } from 'expo-router';
+import { ClerkProvider, useAuth } from '@clerk/clerk-expo';
+import { DarkTheme, DefaultTheme, Slot, ThemeProvider, useRouter, useSegments } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
+import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
 const tokenCache = {
@@ -18,20 +19,37 @@ const tokenCache = {
   },
 };
 
-export default function RootLayout() {
+function AppLayout() {
+  const { isSignedIn, isLoaded } = useAuth();
+  const segments = useSegments();
+  const router = useRouter();
   const colorScheme = useColorScheme();
+
+  useEffect(() => {
+    if (!isLoaded) return;
+    const onSignIn = segments[0] === 'sign-in';
+    if (isSignedIn && onSignIn) router.replace('/');
+    else if (!isSignedIn && !onSignIn) router.replace('/sign-in');
+  }, [isSignedIn, isLoaded, segments]);
+
+  return (
+    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+      <ErrorProvider>
+        <UserDataProvider>
+          <Slot />
+        </UserDataProvider>
+      </ErrorProvider>
+    </ThemeProvider>
+  );
+}
+
+export default function RootLayout() {
   return (
     <ClerkProvider
       publishableKey={process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!}
       tokenCache={tokenCache}
     >
-      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-        <ErrorProvider>
-          <UserDataProvider>
-            <Slot />
-          </UserDataProvider>
-        </ErrorProvider>
-      </ThemeProvider>
+      <AppLayout />
     </ClerkProvider>
   );
 }
