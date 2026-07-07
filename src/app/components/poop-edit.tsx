@@ -195,7 +195,7 @@ export default function PoopEdit({ poop, setPoop }: { poop: Poop | undefined; se
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 16, gap: 20 },
+  container: { padding: 6, gap: 6 },
   field: { gap: 8 },
   label: { fontSize: 14, fontWeight: '600', color: '#60646C' },
   selectorRow: { flexDirection: 'row', gap: 8 },

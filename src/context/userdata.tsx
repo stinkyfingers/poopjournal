@@ -24,8 +24,9 @@ export const UserDataProvider = ({ children }: PropsWithChildren) => {
   const [foods, setFoods] = useState<Food[]>([]);
   const [poops, setPoops] = useState<Poop[]>([]);
   const [refresh, setRefresh] = useState(false)
-	const { getToken } = useAuth();
+	const { getToken, isSignedIn } = useAuth();
 	useEffect(() => {
+    if (!isSignedIn) return;
 		getToken()
 			.then((token) => fetchData<UserData>('/userdata', token))
 			.then((data) => {
@@ -39,7 +40,7 @@ export const UserDataProvider = ({ children }: PropsWithChildren) => {
 				}
 				setError(e);
 			});
-		}, [refresh]);
+  }, [refresh, isSignedIn]);
   const onRefresh = () => setRefresh((val) => !val);
   return (
     <UserDataContext.Provider value={{ foods, poops, onRefresh }}>

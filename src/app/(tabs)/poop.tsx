@@ -1,4 +1,5 @@
 import PoopEdit from '@/app/components/poop-edit';
+import { dateOptions } from '@/constants/datetime';
 import { UserDataContext } from '@/context/userdata';
 import type { Poop as PoopType } from '@/types';
 import { useContext, useState } from 'react';
@@ -12,7 +13,7 @@ function PoopItem({ item, onPress }: { item: PoopType; onPress: (p: PoopType) =>
           <Text style={styles.name}>Bristol {item.bristol_scale}</Text>
           <Text style={styles.name}>Urgency {item.urgency}</Text>
           <Text style={styles.timestamp}>
-            {new Date(item.timestamp).toLocaleDateString()}
+            {new Date(item.timestamp).toLocaleString(undefined, dateOptions)}
           </Text>
         </View>
         {item.notes && <Text style={styles.notes}>{item.notes}</Text>}
@@ -49,7 +50,7 @@ export default function Poop() {
 }
 
 const styles = StyleSheet.create({
-  list: { padding: 16, gap: 12 },
+  list: { padding: 6, gap: 6 },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   emptyText: { color: '#999' },
   item: {

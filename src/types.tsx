@@ -21,3 +21,8 @@ export type Food = {
   tags?: string[];
   timestamp: Date;
 };
+
+export type Alert = {
+  food: string;
+  poop: string;
+};

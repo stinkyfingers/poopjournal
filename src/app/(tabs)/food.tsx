@@ -1,4 +1,5 @@
 import FoodEdit from '@/app/components/food-edit';
+import { dateOptions } from '@/constants/datetime';
 import { UserDataContext } from '@/context/userdata';
 import type { Food as FoodType } from '@/types';
 import { useContext, useState } from 'react';
@@ -11,7 +12,7 @@ function FoodItem({ item, onPress }: { item: FoodType; onPress: (f: FoodType) =>
         <View style={styles.itemHeader}>
           <Text style={styles.name}>{item.name}</Text>
           <Text style={styles.timestamp}>
-            {new Date(item.timestamp).toLocaleDateString()}
+            {new Date(item.timestamp).toLocaleString(undefined, dateOptions)}
           </Text>
         </View>
         {item.description && (
@@ -51,7 +52,7 @@ export default function Food() {
 
 const styles = StyleSheet.create({
   container: {},
-  list: { padding: 16, gap: 12 },
+  list: { padding: 6, gap: 6 },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   emptyText: { color: '#999' },
   item: {

@@ -1,10 +1,10 @@
-import { ErrorProvider } from '@/context/error';
+import { ErrorContext, ErrorProvider } from '@/context/error';
 import { UserDataProvider } from '@/context/userdata';
 import { ClerkProvider, useAuth } from '@clerk/clerk-expo';
 import { DarkTheme, DefaultTheme, Slot, ThemeProvider, useRouter, useSegments } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
-import { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
+import { useContext, useEffect } from 'react';
+import { Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native';
 
 const tokenCache = {
   async getToken(key: string) {
@@ -18,6 +18,17 @@ const tokenCache = {
     return SecureStore.setItemAsync(key, value);
   },
 };
+
+function ErrorBanner() {
+  const { err, setError } = useContext(ErrorContext);
+  if (!err) return null;
+  return (
+    <Pressable style={styles.errorBanner} onPress={() => setError(undefined)}>
+      <Text style={styles.errorText}>{err.message}</Text>
+      <Text style={styles.errorDismiss}>✕</Text>
+    </Pressable>
+  );
+}
 
 function AppLayout() {
   const { isSignedIn, isLoaded } = useAuth();
@@ -35,6 +46,7 @@ function AppLayout() {
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <ErrorProvider>
+        <ErrorBanner />
         <UserDataProvider>
           <Slot />
         </UserDataProvider>
@@ -42,6 +54,24 @@ function AppLayout() {
     </ThemeProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  errorBanner: {
+    position: 'absolute',
+    bottom: 32,
+    left: 16,
+    right: 16,
+    backgroundColor: '#C0392B',
+    borderRadius: 10,
+    padding: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    zIndex: 999,
+  },
+  errorText: { color: '#fff', flex: 1, fontSize: 14 },
+  errorDismiss: { color: '#fff', fontWeight: '700', marginLeft: 12 },
+});
 
 export default function RootLayout() {
   return (
